@@ -28,9 +28,7 @@ export function PlanesConsulta({
       <span className="mx-auto inline-flex size-14 items-center justify-center rounded-2xl bg-primary-50 text-primary-600">
         <Wifi className="size-7" aria-hidden />
       </span>
-      <p className="mt-4 text-sm font-bold tracking-wider text-primary-600 uppercase">
-        Fibra óptica en {lugar}
-      </p>
+      <p className="mt-4 text-sm font-bold text-primary-600">Fibra óptica en {lugar}</p>
       <h3 className="mt-2 text-3xl font-extrabold tracking-tight text-primary-900 sm:text-4xl">
         Planes desde {desdeMb} hasta {hastaMb} Mb
       </h3>

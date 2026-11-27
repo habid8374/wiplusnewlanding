@@ -38,6 +38,12 @@ function write(value: Exclude<Consent, null>) {
   listeners.forEach((l) => l())
 }
 
+/** true cuando el visitante ya aceptó o rechazó las cookies (el aviso ya no se ve). */
+export function useCookiesDecididas() {
+  const consent = useSyncExternalStore<Consent | 'pendiente'>(subscribe, read, () => 'pendiente')
+  return consent === 'aceptado' || consent === 'rechazado'
+}
+
 export function ConsentAndAnalytics({ gaId }: { gaId: string }) {
   // "pendiente" en el servidor para no pintar el aviso durante la hidratación.
   const consent = useSyncExternalStore<Consent | 'pendiente'>(subscribe, read, () => 'pendiente')

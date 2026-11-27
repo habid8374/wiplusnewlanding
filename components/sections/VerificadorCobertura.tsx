@@ -272,7 +272,7 @@ export function VerificadorCobertura({
                 pedirFuse()
                 if (texto) setAbierto(true)
               }}
-              className="h-12 w-full rounded-xl border border-line px-3 text-base"
+              className="h-12 w-full rounded-xl border border-line px-3 text-base placeholder:text-slate-500"
             />
             <ul
               id={listaId}

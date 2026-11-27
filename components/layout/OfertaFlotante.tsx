@@ -4,6 +4,7 @@ import { ArrowRight, Sparkles, Tag, X } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import { useCookiesDecididas } from '@/components/analytics/ConsentAndAnalytics'
 import { ExampleBadge } from '@/components/ui/ExampleBadge'
 import { track } from '@/lib/analytics'
 import { formatCOP } from '@/lib/phone'
@@ -26,9 +27,13 @@ export function OfertaFlotante({ oferta, whatsapp }: { oferta: Oferta; whatsapp:
   const panel = useRef<HTMLDivElement>(null)
   // El globo cerrado no vuelve a salir en la sesión, salvo que se publique una oferta nueva.
   const claveGlobo = `wiplus-oferta-globo:${oferta.version}`
+  const cookiesDecididas = useCookiesDecididas()
 
+  // El globo no compite con el aviso de cookies ni tapa el primer pantallazo en celular
+  // (velocidad, precio y botones): sale cuando ya se decidió sobre las cookies y, en
+  // pantallas pequeñas, cuando la persona baja más allá del encabezado.
   useEffect(() => {
-    if (!oferta.mensaje) return
+    if (!oferta.mensaje || !cookiesDecididas) return
     let cerrado = false
     try {
       cerrado = sessionStorage.getItem(claveGlobo) === '1'
@@ -36,9 +41,26 @@ export function OfertaFlotante({ oferta, whatsapp }: { oferta: Oferta; whatsapp:
       // Almacenamiento bloqueado: se muestra igual.
     }
     if (cerrado) return
-    const t = setTimeout(() => setGlobo(true), 1500)
-    return () => clearTimeout(t)
-  }, [claveGlobo, oferta.mensaje])
+    let t: ReturnType<typeof setTimeout> | undefined
+    const mostrar = () => {
+      t = setTimeout(() => setGlobo(true), 1500)
+    }
+    if (window.matchMedia('(min-width: 640px)').matches) {
+      mostrar()
+      return () => clearTimeout(t)
+    }
+    const alBajar = () => {
+      if (window.scrollY < window.innerHeight * 0.7) return
+      window.removeEventListener('scroll', alBajar)
+      mostrar()
+    }
+    window.addEventListener('scroll', alBajar, { passive: true })
+    alBajar()
+    return () => {
+      window.removeEventListener('scroll', alBajar)
+      clearTimeout(t)
+    }
+  }, [claveGlobo, oferta.mensaje, cookiesDecididas])
 
   const cerrarGlobo = () => {
     setGlobo(false)
@@ -153,7 +175,7 @@ export function OfertaFlotante({ oferta, whatsapp }: { oferta: Oferta; whatsapp:
         className="oferta-flota relative mr-1 size-16 rounded-2xl bg-white shadow-lg ring-4 ring-white transition-transform hover:scale-105 focus-visible:scale-105 active:scale-95 sm:mr-0 sm:size-[4.5rem]"
       >
         <Image src={icono} alt="" fill sizes="72px" className="rounded-xl object-cover" />
-        <span className="absolute -top-3 left-1/2 inline-flex -translate-x-1/2 items-center gap-0.5 rounded-full bg-gradient-to-r from-accent-500 to-primary-600 px-2 py-0.5 text-[0.625rem] font-extrabold tracking-wide whitespace-nowrap text-white uppercase shadow-md">
+        <span className="absolute -top-3 left-1/2 inline-flex -translate-x-1/2 items-center gap-0.5 rounded-full bg-primary-700 px-2 py-0.5 text-[0.6875rem] font-extrabold tracking-wide whitespace-nowrap text-white uppercase shadow-md">
           <Sparkles className="size-3" aria-hidden />
           {oferta.insignia}
         </span>

@@ -19,6 +19,7 @@ export function MapEmbed({
   marcador = true,
   enlace,
   consulta,
+  plano = false,
 }: {
   lat: number
   lng: number
@@ -28,6 +29,8 @@ export function MapEmbed({
   marcador?: boolean
   /** Enlace propio para «Cómo llegar» (p. ej. el de la ficha en Google Maps). */
   enlace?: string
+  /** Dentro de otra tarjeta: sin borde ni sombra propios, para no anidar tarjetas. */
+  plano?: boolean
   /** Búsqueda para el mapa en lugar de coordenadas (p. ej. el nombre de la ficha de Google). */
   consulta?: string
 }) {
@@ -43,7 +46,13 @@ export function MapEmbed({
     `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(direccion ?? punto)}`
 
   return (
-    <div className="overflow-hidden rounded-3xl border border-line bg-surface shadow-card">
+    <div
+      className={
+        plano
+          ? 'overflow-hidden rounded-2xl bg-surface'
+          : 'overflow-hidden rounded-3xl border border-line bg-surface shadow-card'
+      }
+    >
       <div className="relative aspect-[4/3] w-full sm:aspect-[16/9]">
         {cargar ? (
           <iframe

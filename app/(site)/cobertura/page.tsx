@@ -67,6 +67,7 @@ export default async function CoberturaPage() {
                       zoom={14}
                       titulo={`Mapa de cobertura en ${m.nombre}`}
                       direccion={`${m.nombre}, ${m.departamento}, Colombia`}
+                      plano
                     />
                   </div>
                 )}

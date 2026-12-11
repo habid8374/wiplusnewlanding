@@ -192,6 +192,9 @@ export const getAvisoActivo = cache(async (): Promise<Aviso | null> => {
   )
 })
 
+/** Aviso emergente con imagen (solo código, en content/avisos.ts). La vigencia se revisa en el navegador. */
+export const getAvisoEmergente = () => local.avisoEmergente
+
 export const getInfoPagos = cache(async (): Promise<InfoPagos> => {
   const cms = await fromSanity<InfoPagos>(
     `*[_id == "infoPagos"][0]{"medios": coalesce(medios[]{"id": _key, nombre, "descripcion": coalesce(descripcion, ""), "cuenta": select(defined(cuenta.numero) => cuenta{banco, tipo, numero, titular}, null), ejemplo}, []), fechasCorte, "notas": coalesce(notas, [])}`,

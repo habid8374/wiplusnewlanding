@@ -3,6 +3,7 @@ import { Navidad } from '@/components/navidad/Navidad'
 import { JsonLd } from '@/components/seo/JsonLd'
 import {
   getAvisoActivo,
+  getAvisoEmergente,
   getCobertura,
   getEnlacesInteres,
   getOfertaFlotante,
@@ -12,6 +13,7 @@ import { GA_ID } from '@/lib/env'
 import { construirMenu } from '@/lib/menu'
 import { localBusinessJsonLd, websiteJsonLd } from '@/lib/seo'
 import { AnnouncementBar } from './AnnouncementBar'
+import { AvisoEmergente } from './AvisoEmergente'
 import { FloatingWhatsApp } from './FloatingWhatsApp'
 import { Footer } from './Footer'
 import { Header } from './Header'
@@ -27,6 +29,7 @@ export async function SiteChrome({ children }: { children: React.ReactNode }) {
     getEnlacesInteres(),
     getCobertura(),
   ])
+  const avisoEmergente = getAvisoEmergente()
   return (
     <>
       <a
@@ -52,6 +55,7 @@ export async function SiteChrome({ children }: { children: React.ReactNode }) {
       <FloatingWhatsApp numero={sitio.whatsapp} numeroEmpresas={sitio.whatsappEmpresas} />
       <ConsentAndAnalytics gaId={GA_ID} />
       <Navidad />
+      {avisoEmergente && <AvisoEmergente aviso={avisoEmergente} />}
     </>
   )
 }
